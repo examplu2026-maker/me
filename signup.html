@@ -212,7 +212,7 @@ a{color:var(--navy2)}
     <p class="subtitle" style="margin-bottom:10px">Select a plan and proceed to secure payment.</p>
 
     <div class="plans">
-      <label class="plan">
+      <label class="plan selected">
         <input type="radio" name="newPlan" value="4_MONTHS" checked onchange="selectPlan(this)">
         <strong>₦8,000</strong>
         <small>4 months</small>
@@ -245,7 +245,7 @@ a{color:var(--navy2)}
     <small style="color:#64748b">Use 2–30 characters: letters, numbers, hyphen or underscore. Avoid spaces.</small>
 
     <label for="newPassword">Create Password</label>
-    <input id="newPassword" type="password" placeholder="Create your password" autocomplete="new-password">
+    <input id="newPassword" type="password" placeholder="At least 8 characters" autocomplete="new-password">
 
     <label for="confirmPassword">Confirm Password</label>
     <input id="confirmPassword" type="password" placeholder="Enter password again" autocomplete="new-password">
@@ -269,7 +269,7 @@ a{color:var(--navy2)}
 
     <h2 style="font-size:18px;color:#102b46">Choose a renewal plan</h2>
     <div class="plans">
-      <label class="plan">
+      <label class="plan selected">
         <input type="radio" name="renewPlan" value="4_MONTHS" checked onchange="selectPlan(this)">
         <strong>₦8,000</strong>
         <small>4 months</small>
@@ -302,7 +302,7 @@ a{color:var(--navy2)}
   <input id="trialSlug" type="text" maxlength="30" placeholder="Example: ABCACADEMY">
 
   <label for="trialPassword">Create Password</label>
-  <input id="trialPassword" type="password" placeholder="Create your password">
+  <input id="trialPassword" type="password" placeholder="At least 8 characters">
 
   <label for="trialConfirmPassword">Confirm Password</label>
   <input id="trialConfirmPassword" type="password" placeholder="Confirm your password">
@@ -320,18 +320,13 @@ a{color:var(--navy2)}
   <a href="index.html">Back to Homepage</a>
 </footer>
 
-<!-- Hidden Apps Script communication iframe -->
-<iframe name="examplusFrame" id="examplusFrame" style="display:none"></iframe>
-
 <script>
-const API_URL = "https://script.google.com/macros/s/AKfycbwoipo0KYIH4ccNGwpet1W_qeI5ikb12IylizWaSlQQ7qitCHmgfPNA6Lu6COoCuNs/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbzEpYDaXIyY8QRsU_jcx8I6Vj8bdwbIH3WTnyK3pSuA_m_yO-2nxVFMeISjqDDDP64/exec";
+
+const MIN_PASSWORD_LENGTH = 8; // must match Code.gs
 
 let currentEmail = "";
 let paymentReference = "";
-let pendingRequest = null;
-let requestTimer = null;
-
-const iframe = document.getElementById("examplusFrame");
 
 function showMessage(message, type="info") {
   const box = document.getElementById("message");
@@ -384,72 +379,61 @@ function validSlug(slug) {
 }
 
 /*
-  The Apps Script backend accepts a form POST containing:
-  origin = the website origin
-  payload = JSON request
+  Sends the request to Apps Script with fetch().
+  The body is plain text (JSON) so no CORS preflight is needed.
 */
+let busyRequest = false;
+
 function apiCall(action, data, callback) {
-  if (pendingRequest) {
+  if (busyRequest) {
     showMessage("A request is already processing. Please wait.", "info");
+    if (callback) callback(null);
     return;
   }
 
-  const requestId = Date.now().toString() + Math.random().toString(16).slice(2);
+  busyRequest = true;
 
-  pendingRequest = {
-    id:requestId,
-    callback:callback
-  };
+  const controller = new AbortController();
+  const timer = setTimeout(function() { controller.abort(); }, 45000);
 
-  const form = document.createElement("form");
-  form.method = "POST";
-  form.action = API_URL;
-  form.target = "examplusFrame";
-  form.style.display = "none";
+  const body = JSON.stringify(Object.assign({
+    action: action,
+    origin: window.location.origin
+  }, data));
 
-  const originInput = document.createElement("input");
-  originInput.type = "hidden";
-  originInput.name = "origin";
-  originInput.value = window.location.origin;
-
-  const payloadInput = document.createElement("input");
-  payloadInput.type = "hidden";
-  payloadInput.name = "payload";
-  payloadInput.value = JSON.stringify({
-    action:action,
-    ...data
-  });
-
-  form.appendChild(originInput);
-  form.appendChild(payloadInput);
-  document.body.appendChild(form);
-
-  requestTimer = setTimeout(() => {
-    if (pendingRequest && pendingRequest.id === requestId) {
-      pendingRequest = null;
-      showMessage("The server did not respond. Please check your internet connection and try again. If this continues, check your Apps Script deployment.", "error");
-      if (callback) callback(null);
+  fetch(API_URL, {
+    method: "POST",
+    body: body,
+    redirect: "follow",
+    signal: controller.signal
+  })
+  .then(function(response) { return response.text(); })
+  .then(function(text) {
+    let parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch (err) {
+      console.error("EXAMPLUS: server did not return JSON:", text.slice(0, 300));
+      showMessage("The server returned an unexpected reply. Please check that the Apps Script is deployed as a Web app with access set to Anyone.", "error");
+      parsed = null;
     }
-  },45000);
-
-  form.submit();
-  setTimeout(() => form.remove(),2000);
+    return parsed;
+  })
+  .catch(function(err) {
+    console.error("EXAMPLUS request failed:", err);
+    if (err && err.name === "AbortError") {
+      showMessage("The server took too long to respond. Please try again.", "error");
+    } else {
+      showMessage("Could not reach the server. Please check your internet connection. If this continues, check that the Apps Script Web app is deployed with access set to Anyone.", "error");
+    }
+    return null;
+  })
+  .then(function(result) {
+    clearTimeout(timer);
+    busyRequest = false;
+    if (callback) callback(result);
+  });
 }
-
-window.addEventListener("message", function(event) {
-  if (!pendingRequest) return;
-
-  // Accept only a response from the hidden iframe, carrying our backend marker.
-  if (event.source !== iframe.contentWindow) return;
-  if (!event.data || event.data.__examplus !== true) return;
-
-  clearTimeout(requestTimer);
-
-  const callback = pendingRequest.callback;
-  pendingRequest = null;
-
-  if (callback) callback(event.data.payload);
-});
 
 function handleApiError(result) {
   if (!result) return true;
@@ -550,7 +534,7 @@ function checkExistingAccount() {
     document.getElementById("trialSection").classList.add("hidden");
 
     let status = result.active ? "Your subscription is currently active." : "Your subscription is expired or inactive.";
-    if (result.expiryDate) status += " Current expiry date: " + result.expiryDate;
+    if (result.expiryDate) status += " Current expiry date: " + result.expiryDate + ".";
     document.getElementById("accountStatus").textContent = status + " You can select a plan below to renew or extend your subscription.";
 
     showMessage("Account found. Select a renewal plan to continue.", "success");
@@ -594,8 +578,8 @@ function finishRegistration() {
     return;
   }
 
-  if (password.length < 6) {
-    showMessage("Your password must contain at least 6 characters.", "error");
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    showMessage("Your password must contain at least " + MIN_PASSWORD_LENGTH + " characters.", "error");
     return;
   }
 
@@ -644,8 +628,8 @@ function startTrial() {
     return;
   }
 
-  if (password.length < 6) {
-    showMessage("Your password must contain at least 6 characters.", "error");
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    showMessage("Your password must contain at least " + MIN_PASSWORD_LENGTH + " characters.", "error");
     return;
   }
 
@@ -692,14 +676,15 @@ function processPaymentReturn() {
         result.message || ("Your renewal was successful. New expiry date: " + (result.expiryDate || "updated")),
         "success"
       );
-      document.getElementById("newSection").classList.add("hidden");
-      document.getElementById("existingSection").classList.add("hidden");
+      document.getElementById("newSection").classList.remove("active");
+      document.getElementById("existingSection").classList.remove("active");
       document.getElementById("trialSection").classList.add("hidden");
       return;
     }
 
     if (result.purpose === "new" && !result.completed) {
-      currentEmail = result.email || params.get("email") || currentEmail;
+      currentEmail = result.email || currentEmail;
+      paymentReference = result.reference || reference;
 
       document.getElementById("newSection").classList.add("active");
       document.getElementById("existingSection").classList.remove("active");
