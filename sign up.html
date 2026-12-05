@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EXAMPLUS — Registration & Activation</title>
+<style>
+:root {
+  --navy:#102b46;
+  --navy2:#183e60;
+  --gold:#e0ad45;
+  --paper:#f5f7fa;
+  --white:#fff;
+  --muted:#64748b;
+  --green:#168653;
+  --red:#c0392b;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--paper);
+  color:#243447;
+  min-height:100vh;
+}
+header{
+  background:var(--navy);
+  color:white;
+  text-align:center;
+  padding:25px 15px;
+  border-bottom:4px solid var(--gold);
+}
+.brand{
+  font-size:30px;
+  font-weight:900;
+  letter-spacing:2px;
+}
+.brand span{color:var(--gold)}
+header p{margin:7px 0 0;color:#dce5ed;font-size:14px}
+.container{
+  width:calc(100% - 28px);
+  max-width:540px;
+  margin:28px auto;
+}
+.card{
+  background:white;
+  padding:25px;
+  border-radius:14px;
+  box-shadow:0 5px 24px rgba(16,43,70,.09);
+}
+h1{
+  color:var(--navy);
+  text-align:center;
+  font-size:23px;
+  margin:0 0 8px;
+}
+.subtitle{
+  text-align:center;
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.5;
+  margin:0 0 22px;
+}
+.tabs{
+  display:flex;
+  gap:8px;
+  margin-bottom:22px;
+}
+.tab{
+  flex:1;
+  border:1px solid #d7e0e8;
+  padding:12px 8px;
+  border-radius:8px;
+  background:#f7f9fb;
+  color:var(--navy);
+  font-weight:bold;
+  cursor:pointer;
+}
+.tab.active{
+  background:var(--navy);
+  color:white;
+  border-color:var(--navy);
+}
+.section{display:none}
+.section.active{display:block}
+label{
+  display:block;
+  font-size:13px;
+  font-weight:bold;
+  color:#334155;
+  margin:15px 0 7px;
+}
+input,select{
+  width:100%;
+  padding:13px;
+  border:1px solid #cbd5e1;
+  border-radius:8px;
+  font-size:15px;
+  outline:none;
+  background:white;
+}
+input:focus,select:focus{
+  border-color:var(--navy2);
+  box-shadow:0 0 0 2px rgba(24,62,96,.10);
+}
+button.primary{
+  width:100%;
+  margin-top:20px;
+  padding:14px;
+  border:0;
+  border-radius:8px;
+  background:var(--navy);
+  color:white;
+  font-size:15px;
+  font-weight:bold;
+  cursor:pointer;
+}
+button.primary:hover{background:var(--navy2)}
+button:disabled{opacity:.55;cursor:not-allowed}
+.plans{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  margin-top:15px;
+}
+.plan{
+  border:1px solid #d5dee7;
+  border-radius:9px;
+  padding:14px 10px;
+  cursor:pointer;
+  background:white;
+  text-align:center;
+}
+.plan.selected{
+  border:2px solid var(--gold);
+  background:#fffaf0;
+  padding:13px 9px;
+}
+.plan input{width:auto;margin:0 5px 0 0}
+.plan strong{display:block;color:var(--navy);font-size:17px;margin-top:8px}
+.plan small{display:block;color:var(--muted);margin-top:5px}
+.message{
+  display:none;
+  padding:12px;
+  border-radius:8px;
+  font-size:14px;
+  line-height:1.5;
+  margin:15px 0;
+}
+.message.show{display:block}
+.message.error{background:#fff0ef;color:var(--red)}
+.message.success{background:#eaf8f0;color:#176b42}
+.message.info{background:#edf5fc;color:#245477}
+.hidden{display:none!important}
+.note{
+  background:#f5f8fb;
+  border-left:3px solid var(--gold);
+  padding:12px;
+  border-radius:5px;
+  font-size:13px;
+  line-height:1.5;
+  color:#526273;
+  margin-top:15px;
+}
+footer{
+  text-align:center;
+  padding:15px;
+  color:#788695;
+  font-size:12px;
+}
+a{color:var(--navy2)}
+@media(max-width:420px){
+  .card{padding:19px}
+  .plans{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">EXAM<span>PLUS</span></div>
+  <p>School Management System</p>
+</header>
+
+<div class="container">
+<div class="card">
+
+<h1>Registration & Activation</h1>
+<p class="subtitle">Register your school or renew your EXAMPLUS subscription.</p>
+
+<div class="tabs">
+  <button type="button" class="tab active" id="newTab" onclick="switchTab('new')">New School</button>
+  <button type="button" class="tab" id="existingTab" onclick="switchTab('existing')">Existing School</button>
+</div>
+
+<div id="message" class="message"></div>
+
+<!-- NEW SCHOOL -->
+<div id="newSection" class="section active">
+
+  <div id="newEmailStep">
+    <label for="newEmail">School Email Address</label>
+    <input id="newEmail" type="email" placeholder="Enter your email address" autocomplete="email">
+
+    <p class="note">Enter the email address you want to use for your EXAMPLUS school account.</p>
+
+    <button type="button" class="primary" id="checkNewBtn" onclick="checkNewAccount()">Continue</button>
+  </div>
+
+  <div id="newPaymentStep" class="hidden">
+    <h2 style="font-size:18px;color:#102b46">Choose a subscription plan</h2>
+    <p class="subtitle" style="margin-bottom:10px">Select a plan and proceed to secure payment.</p>
+
+    <div class="plans">
+      <label class="plan">
+        <input type="radio" name="newPlan" value="4_MONTHS" checked onchange="selectPlan(this)">
+        <strong>₦8,000</strong>
+        <small>4 months</small>
+      </label>
+      <label class="plan">
+        <input type="radio" name="newPlan" value="8_MONTHS" onchange="selectPlan(this)">
+        <strong>₦15,000</strong>
+        <small>8 months</small>
+      </label>
+      <label class="plan">
+        <input type="radio" name="newPlan" value="12_MONTHS" onchange="selectPlan(this)">
+        <strong>₦20,000</strong>
+        <small>12 months</small>
+      </label>
+    </div>
+
+    <button type="button" class="primary" id="payNewBtn" onclick="payForNewSchool()">Pay and Continue</button>
+
+    <div class="note">
+      After successful payment, you will return here to complete your school registration.
+    </div>
+  </div>
+
+  <div id="completeRegistrationStep" class="hidden">
+    <h2 style="font-size:18px;color:#102b46">Complete your registration</h2>
+    <p class="subtitle">Your payment has been verified. Enter your school account details.</p>
+
+    <label for="schoolSlug">School Slug / Short Name</label>
+    <input id="schoolSlug" type="text" maxlength="30" placeholder="Example: ABCACADEMY" autocomplete="off">
+    <small style="color:#64748b">Use 2–30 characters: letters, numbers, hyphen or underscore. Avoid spaces.</small>
+
+    <label for="newPassword">Create Password</label>
+    <input id="newPassword" type="password" placeholder="Create your password" autocomplete="new-password">
+
+    <label for="confirmPassword">Confirm Password</label>
+    <input id="confirmPassword" type="password" placeholder="Enter password again" autocomplete="new-password">
+
+    <button type="button" class="primary" id="completeBtn" onclick="finishRegistration()">Complete Registration</button>
+  </div>
+</div>
+
+<!-- EXISTING SCHOOL -->
+<div id="existingSection" class="section">
+
+  <div id="existingEmailStep">
+    <label for="existingEmail">Registered School Email</label>
+    <input id="existingEmail" type="email" placeholder="Enter your registered email address" autocomplete="email">
+
+    <button type="button" class="primary" id="checkExistingBtn" onclick="checkExistingAccount()">Check Account</button>
+  </div>
+
+  <div id="renewalStep" class="hidden">
+    <p id="accountStatus" class="note"></p>
+
+    <h2 style="font-size:18px;color:#102b46">Choose a renewal plan</h2>
+    <div class="plans">
+      <label class="plan">
+        <input type="radio" name="renewPlan" value="4_MONTHS" checked onchange="selectPlan(this)">
+        <strong>₦8,000</strong>
+        <small>4 months</small>
+      </label>
+      <label class="plan">
+        <input type="radio" name="renewPlan" value="8_MONTHS" onchange="selectPlan(this)">
+        <strong>₦15,000</strong>
+        <small>8 months</small>
+      </label>
+      <label class="plan">
+        <input type="radio" name="renewPlan" value="12_MONTHS" onchange="selectPlan(this)">
+        <strong>₦20,000</strong>
+        <small>12 months</small>
+      </label>
+    </div>
+
+    <button type="button" class="primary" id="renewBtn" onclick="payForRenewal()">Pay for Renewal</button>
+    <p class="note">Renewal extends your existing subscription. It does not create a new school account or change your password.</p>
+  </div>
+</div>
+
+<div id="trialSection" style="border-top:1px solid #e2e8f0;margin-top:25px;padding-top:20px">
+  <h2 style="font-size:17px;text-align:center;color:#102b46">Try EXAMPLUS Free</h2>
+  <p class="subtitle">Start your 14-day free trial.</p>
+
+  <label for="trialEmail">Email Address</label>
+  <input id="trialEmail" type="email" placeholder="Enter your email address">
+
+  <label for="trialSlug">School Slug / Short Name</label>
+  <input id="trialSlug" type="text" maxlength="30" placeholder="Example: ABCACADEMY">
+
+  <label for="trialPassword">Create Password</label>
+  <input id="trialPassword" type="password" placeholder="Create your password">
+
+  <label for="trialConfirmPassword">Confirm Password</label>
+  <input id="trialConfirmPassword" type="password" placeholder="Confirm your password">
+
+  <button type="button" class="primary" id="trialBtn" onclick="startTrial()">Start Free Trial</button>
+  <p class="note">The free trial is limited to one trial per email address and school slug.</p>
+</div>
+
+</div>
+</div>
+
+<footer>
+  © 2026 EXAMPLUS — School Management System. All rights reserved.
+  <br><br>
+  <a href="index.html">Back to Homepage</a>
+</footer>
+
+<!-- Hidden Apps Script communication iframe -->
+<iframe name="examplusFrame" id="examplusFrame" style="display:none"></iframe>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbwoipo0KYIH4ccNGwpet1W_qeI5ikb12IylizWaSlQQ7qitCHmgfPNA6Lu6COoCuNs/exec";
+
+let currentEmail = "";
+let paymentReference = "";
+let pendingRequest = null;
+let requestTimer = null;
+
+const iframe = document.getElementById("examplusFrame");
+
+function showMessage(message, type="info") {
+  const box = document.getElementById("message");
+  box.textContent = message;
+  box.className = "message show " + type;
+  box.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+function clearMessage() {
+  const box = document.getElementById("message");
+  box.textContent = "";
+  box.className = "message";
+}
+
+function setBusy(buttonId, busy, busyText="Please wait...") {
+  const button = document.getElementById(buttonId);
+  if (!button) return;
+  if (busy) {
+    button.dataset.originalText = button.textContent;
+    button.textContent = busyText;
+    button.disabled = true;
+  } else {
+    button.textContent = button.dataset.originalText || button.textContent;
+    button.disabled = false;
+  }
+}
+
+function switchTab(tab) {
+  clearMessage();
+
+  document.getElementById("newSection").classList.toggle("active",tab==="new");
+  document.getElementById("existingSection").classList.toggle("active",tab==="existing");
+  document.getElementById("newTab").classList.toggle("active",tab==="new");
+  document.getElementById("existingTab").classList.toggle("active",tab==="existing");
+}
+
+function selectPlan(input) {
+  const group = input.name;
+  document.querySelectorAll('input[name="'+group+'"]').forEach(item => {
+    item.closest(".plan").classList.toggle("selected",item.checked);
+  });
+}
+
+function validEmail(email) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function validSlug(slug) {
+  return /^[A-Za-z0-9_-]{2,30}$/.test(slug);
+}
+
+/*
+  The Apps Script backend accepts a form POST containing:
+  origin = the website origin
+  payload = JSON request
+*/
+function apiCall(action, data, callback) {
+  if (pendingRequest) {
+    showMessage("A request is already processing. Please wait.", "info");
+    return;
+  }
+
+  const requestId = Date.now().toString() + Math.random().toString(16).slice(2);
+
+  pendingRequest = {
+    id:requestId,
+    callback:callback
+  };
+
+  const form = document.createElement("form");
+  form.method = "POST";
+  form.action = API_URL;
+  form.target = "examplusFrame";
+  form.style.display = "none";
+
+  const originInput = document.createElement("input");
+  originInput.type = "hidden";
+  originInput.name = "origin";
+  originInput.value = window.location.origin;
+
+  const payloadInput = document.createElement("input");
+  payloadInput.type = "hidden";
+  payloadInput.name = "payload";
+  payloadInput.value = JSON.stringify({
+    action:action,
+    ...data
+  });
+
+  form.appendChild(originInput);
+  form.appendChild(payloadInput);
+  document.body.appendChild(form);
+
+  requestTimer = setTimeout(() => {
+    if (pendingRequest && pendingRequest.id === requestId) {
+      pendingRequest = null;
+      showMessage("The server did not respond. Please check your internet connection and try again. If this continues, check your Apps Script deployment.", "error");
+      if (callback) callback(null);
+    }
+  },45000);
+
+  form.submit();
+  setTimeout(() => form.remove(),2000);
+}
+
+window.addEventListener("message", function(event) {
+  if (!pendingRequest) return;
+
+  // Accept only a response from the hidden iframe, carrying our backend marker.
+  if (event.source !== iframe.contentWindow) return;
+  if (!event.data || event.data.__examplus !== true) return;
+
+  clearTimeout(requestTimer);
+
+  const callback = pendingRequest.callback;
+  pendingRequest = null;
+
+  if (callback) callback(event.data.payload);
+});
+
+function handleApiError(result) {
+  if (!result) return true;
+
+  if (result.success === false) {
+    showMessage(result.message || result.error || "The request could not be completed.", "error");
+    return true;
+  }
+  return false;
+}
+
+function checkNewAccount() {
+  clearMessage();
+
+  const email = document.getElementById("newEmail").value.trim().toLowerCase();
+
+  if (!validEmail(email)) {
+    showMessage("Please enter a valid email address.", "error");
+    return;
+  }
+
+  currentEmail = email;
+  setBusy("checkNewBtn",true);
+
+  apiCall("checkExistingUser",{email:email},function(result) {
+    setBusy("checkNewBtn",false);
+
+    if (handleApiError(result)) return;
+
+    if (result.exists) {
+      showMessage("This email already has an EXAMPLUS account. Please use the Existing School tab to renew your subscription.", "error");
+      return;
+    }
+
+    document.getElementById("newEmail").value = email;
+    document.getElementById("newEmailStep").classList.add("hidden");
+    document.getElementById("newPaymentStep").classList.remove("hidden");
+    document.getElementById("trialSection").classList.add("hidden");
+    showMessage("Email checked. Select your subscription plan to continue.", "success");
+  });
+}
+
+function payForNewSchool() {
+  clearMessage();
+
+  const plan = document.querySelector('input[name="newPlan"]:checked').value;
+
+  setBusy("payNewBtn",true,"Connecting to payment...");
+
+  apiCall("initializePayment",{
+    email:currentEmail,
+    plan:plan,
+    purpose:"new"
+  },function(result) {
+    setBusy("payNewBtn",false);
+
+    if (handleApiError(result)) return;
+
+    if (!result.authorizationUrl) {
+      showMessage("Payment link was not returned by the server. Please try again.", "error");
+      return;
+    }
+
+    if (result.reference) {
+      paymentReference = result.reference;
+    }
+
+    showMessage("Opening secure Paystack payment page...", "info");
+    window.location.href = result.authorizationUrl;
+  });
+}
+
+function checkExistingAccount() {
+  clearMessage();
+
+  const email = document.getElementById("existingEmail").value.trim().toLowerCase();
+
+  if (!validEmail(email)) {
+    showMessage("Please enter a valid registered email address.", "error");
+    return;
+  }
+
+  currentEmail = email;
+  setBusy("checkExistingBtn",true);
+
+  apiCall("checkExistingUser",{email:email},function(result) {
+    setBusy("checkExistingBtn",false);
+
+    if (handleApiError(result)) return;
+
+    if (!result.exists) {
+      showMessage("No EXAMPLUS account was found with this email. Please check the email or register as a new school.", "error");
+      return;
+    }
+
+    document.getElementById("existingEmailStep").classList.add("hidden");
+    document.getElementById("renewalStep").classList.remove("hidden");
+    document.getElementById("trialSection").classList.add("hidden");
+
+    let status = result.active ? "Your subscription is currently active." : "Your subscription is expired or inactive.";
+    if (result.expiryDate) status += " Current expiry date: " + result.expiryDate;
+    document.getElementById("accountStatus").textContent = status + " You can select a plan below to renew or extend your subscription.";
+
+    showMessage("Account found. Select a renewal plan to continue.", "success");
+  });
+}
+
+function payForRenewal() {
+  clearMessage();
+
+  const plan = document.querySelector('input[name="renewPlan"]:checked').value;
+
+  setBusy("renewBtn",true,"Connecting to payment...");
+
+  apiCall("initializePayment",{
+    email:currentEmail,
+    plan:plan,
+    purpose:"renewal"
+  },function(result) {
+    setBusy("renewBtn",false);
+
+    if (handleApiError(result)) return;
+
+    if (!result.authorizationUrl) {
+      showMessage("Payment link was not returned by the server. Please try again.", "error");
+      return;
+    }
+
+    window.location.href = result.authorizationUrl;
+  });
+}
+
+function finishRegistration() {
+  clearMessage();
+
+  const slug = document.getElementById("schoolSlug").value.trim().toUpperCase();
+  const password = document.getElementById("newPassword").value;
+  const confirm = document.getElementById("confirmPassword").value;
+
+  if (!validSlug(slug)) {
+    showMessage("School Slug must contain 2–30 letters, numbers, hyphens or underscores. Do not use spaces.", "error");
+    return;
+  }
+
+  if (password.length < 6) {
+    showMessage("Your password must contain at least 6 characters.", "error");
+    return;
+  }
+
+  if (password !== confirm) {
+    showMessage("The passwords do not match.", "error");
+    return;
+  }
+
+  if (!paymentReference) {
+    showMessage("Your payment reference is missing. Please contact support before trying again.", "error");
+    return;
+  }
+
+  setBusy("completeBtn",true,"Completing registration...");
+
+  apiCall("completeRegistration",{
+    reference:paymentReference,
+    email:currentEmail,
+    password:password,
+    slug:slug
+  },function(result) {
+    setBusy("completeBtn",false);
+
+    if (handleApiError(result)) return;
+
+    showMessage(result.message || "Registration completed successfully. You can now log in to EXAMPLUS.", "success");
+    document.getElementById("completeRegistrationStep").classList.add("hidden");
+  });
+}
+
+function startTrial() {
+  clearMessage();
+
+  const email = document.getElementById("trialEmail").value.trim().toLowerCase();
+  const slug = document.getElementById("trialSlug").value.trim().toUpperCase();
+  const password = document.getElementById("trialPassword").value;
+  const confirm = document.getElementById("trialConfirmPassword").value;
+
+  if (!validEmail(email)) {
+    showMessage("Please enter a valid email address.", "error");
+    return;
+  }
+
+  if (!validSlug(slug)) {
+    showMessage("School Slug must contain 2–30 letters, numbers, hyphens or underscores. Do not use spaces.", "error");
+    return;
+  }
+
+  if (password.length < 6) {
+    showMessage("Your password must contain at least 6 characters.", "error");
+    return;
+  }
+
+  if (password !== confirm) {
+    showMessage("The passwords do not match.", "error");
+    return;
+  }
+
+  setBusy("trialBtn",true,"Starting your free trial...");
+
+  apiCall("startFreeTrial",{
+    email:email,
+    password:password,
+    slug:slug
+  },function(result) {
+    setBusy("trialBtn",false);
+
+    if (handleApiError(result)) return;
+
+    showMessage(result.message || "Your 14-day free trial has started successfully.", "success");
+    document.getElementById("trialSection").classList.add("hidden");
+  });
+}
+
+function processPaymentReturn() {
+  const params = new URLSearchParams(window.location.search);
+  const reference = params.get("reference") || params.get("trxref");
+
+  if (!reference) return;
+
+  paymentReference = reference;
+  showMessage("Payment return detected. Verifying your payment with Paystack. Please wait...", "info");
+
+  apiCall("verifyPayment",{reference:reference},function(result) {
+    if (handleApiError(result)) return;
+
+    if (!result.paid) {
+      showMessage("Payment has not been confirmed. If you have completed payment, please wait a moment and refresh this page.", "error");
+      return;
+    }
+
+    if (result.completed && result.purpose === "renewal") {
+      showMessage(
+        result.message || ("Your renewal was successful. New expiry date: " + (result.expiryDate || "updated")),
+        "success"
+      );
+      document.getElementById("newSection").classList.add("hidden");
+      document.getElementById("existingSection").classList.add("hidden");
+      document.getElementById("trialSection").classList.add("hidden");
+      return;
+    }
+
+    if (result.purpose === "new" && !result.completed) {
+      currentEmail = result.email || params.get("email") || currentEmail;
+
+      document.getElementById("newSection").classList.add("active");
+      document.getElementById("existingSection").classList.remove("active");
+      document.getElementById("newTab").classList.add("active");
+      document.getElementById("existingTab").classList.remove("active");
+
+      document.getElementById("newEmailStep").classList.add("hidden");
+      document.getElementById("newPaymentStep").classList.add("hidden");
+      document.getElementById("completeRegistrationStep").classList.remove("hidden");
+      document.getElementById("trialSection").classList.add("hidden");
+
+      showMessage("Payment verified successfully. Complete your school registration below.", "success");
+      return;
+    }
+
+    showMessage(result.message || "Payment was verified, but the next step could not be identified. Please contact support.", "error");
+  });
+}
+
+window.addEventListener("load",function() {
+  processPaymentReturn();
+});
+</script>
+</body>
+</html>
