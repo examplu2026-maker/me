@@ -162,6 +162,24 @@ button:disabled{opacity:.55;cursor:not-allowed}
   color:#526273;
   margin-top:15px;
 }
+.role-box{
+  border:1px solid #d7e0e8;
+  border-radius:10px;
+  padding:4px 14px 16px;
+  margin-top:16px;
+  background:#fbfcfd;
+}
+.role-box h3{
+  margin:14px 0 0;
+  font-size:15px;
+  color:var(--navy);
+}
+.role-box .role-desc{
+  display:block;
+  color:var(--muted);
+  font-size:12px;
+  margin-top:3px;
+}
 footer{
   text-align:center;
   padding:15px;
@@ -238,17 +256,40 @@ a{color:var(--navy2)}
 
   <div id="completeRegistrationStep" class="hidden">
     <h2 style="font-size:18px;color:#102b46">Complete your registration</h2>
-    <p class="subtitle">Your payment has been verified. Enter your school account details.</p>
+    <p class="subtitle">Your payment has been verified. Enter your school details and create a password for each of the three accounts.</p>
 
     <label for="schoolSlug">School Slug / Short Name</label>
     <input id="schoolSlug" type="text" maxlength="30" placeholder="Example: ABC2026/2027" autocomplete="off">
     <small style="color:#64748b">Use 2–30 characters. Letters, numbers and special characters can be mixed (e.g. ABC2026/2027).</small>
 
-    <label for="newPassword">Create Password</label>
-    <input id="newPassword" type="password" placeholder="At least 8 characters" autocomplete="new-password">
+    <div class="role-box">
+      <h3>Admin account</h3>
+      <span class="role-desc">Full access to the school.</span>
+      <label for="regAdminPassword">Admin Password</label>
+      <input id="regAdminPassword" type="password" placeholder="At least 8 characters" autocomplete="new-password">
+      <label for="regAdminConfirm">Confirm Admin Password</label>
+      <input id="regAdminConfirm" type="password" placeholder="Enter admin password again" autocomplete="new-password">
+    </div>
 
-    <label for="confirmPassword">Confirm Password</label>
-    <input id="confirmPassword" type="password" placeholder="Enter password again" autocomplete="new-password">
+    <div class="role-box">
+      <h3>Teacher account</h3>
+      <span class="role-desc">For teachers entering scores and report cards.</span>
+      <label for="regTeacherPassword">Teacher Password</label>
+      <input id="regTeacherPassword" type="password" placeholder="At least 8 characters" autocomplete="new-password">
+      <label for="regTeacherConfirm">Confirm Teacher Password</label>
+      <input id="regTeacherConfirm" type="password" placeholder="Enter teacher password again" autocomplete="new-password">
+    </div>
+
+    <div class="role-box">
+      <h3>Bursar account</h3>
+      <span class="role-desc">For the bursar managing school fees.</span>
+      <label for="regBursarPassword">Bursar Password</label>
+      <input id="regBursarPassword" type="password" placeholder="At least 8 characters" autocomplete="new-password">
+      <label for="regBursarConfirm">Confirm Bursar Password</label>
+      <input id="regBursarConfirm" type="password" placeholder="Enter bursar password again" autocomplete="new-password">
+    </div>
+
+    <p class="note">All three accounts use the same email and School Slug. The three passwords must be different from each other.</p>
 
     <button type="button" class="primary" id="completeBtn" onclick="finishRegistration()">Complete Registration</button>
   </div>
@@ -287,7 +328,7 @@ a{color:var(--navy2)}
     </div>
 
     <button type="button" class="primary" id="renewBtn" onclick="payForRenewal()">Pay for Renewal</button>
-    <p class="note">Renewal extends your existing subscription. It does not create a new school account or change your password.</p>
+    <p class="note">Renewal extends your existing subscription for the Admin, Teacher and Bursar accounts. It does not create a new school account or change any password.</p>
   </div>
 </div>
 
@@ -302,14 +343,35 @@ a{color:var(--navy2)}
   <input id="trialSlug" type="text" maxlength="30" placeholder="Example: ABC2026/2027">
   <small style="color:#64748b">Use 2–30 characters. Letters, numbers and special characters can be mixed (e.g. ABC2026/2027).</small>
 
-  <label for="trialPassword">Create Password</label>
-  <input id="trialPassword" type="password" placeholder="At least 8 characters">
+  <div class="role-box">
+    <h3>Admin account</h3>
+    <span class="role-desc">Full access to the school.</span>
+    <label for="trialAdminPassword">Admin Password</label>
+    <input id="trialAdminPassword" type="password" placeholder="At least 8 characters" autocomplete="new-password">
+    <label for="trialAdminConfirm">Confirm Admin Password</label>
+    <input id="trialAdminConfirm" type="password" placeholder="Enter admin password again" autocomplete="new-password">
+  </div>
 
-  <label for="trialConfirmPassword">Confirm Password</label>
-  <input id="trialConfirmPassword" type="password" placeholder="Confirm your password">
+  <div class="role-box">
+    <h3>Teacher account</h3>
+    <span class="role-desc">For teachers entering scores and report cards.</span>
+    <label for="trialTeacherPassword">Teacher Password</label>
+    <input id="trialTeacherPassword" type="password" placeholder="At least 8 characters" autocomplete="new-password">
+    <label for="trialTeacherConfirm">Confirm Teacher Password</label>
+    <input id="trialTeacherConfirm" type="password" placeholder="Enter teacher password again" autocomplete="new-password">
+  </div>
+
+  <div class="role-box">
+    <h3>Bursar account</h3>
+    <span class="role-desc">For the bursar managing school fees.</span>
+    <label for="trialBursarPassword">Bursar Password</label>
+    <input id="trialBursarPassword" type="password" placeholder="At least 8 characters" autocomplete="new-password">
+    <label for="trialBursarConfirm">Confirm Bursar Password</label>
+    <input id="trialBursarConfirm" type="password" placeholder="Enter bursar password again" autocomplete="new-password">
+  </div>
 
   <button type="button" class="primary" id="trialBtn" onclick="startTrial()">Start Free Trial</button>
-  <p class="note">The free trial is limited to one trial per email address and school slug.</p>
+  <p class="note">The free trial is limited to one trial per email address and school slug. The three passwords must be different from each other.</p>
 </div>
 
 </div>
@@ -322,7 +384,7 @@ a{color:var(--navy2)}
 </footer>
 
 <script>
-const API_URL = "https://script.google.com/macros/s/AKfycbwKfa2mRJlnC0DQCB5o4XccclpIeD93hY_56pTCaOOn9WIAeOnkXuBJUIx64HEz69I/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbxKFcFe7X4MBaAB8MWeDKr1T_kW6lD_pAlMG-YBGPJBU5Sg1C8ZuLxUsqgdUw8KTWQ/exec";
 
 const MIN_PASSWORD_LENGTH = 8; // must match Code.gs
 
@@ -381,6 +443,50 @@ function validEmail(email) {
 // Only the length is checked: 2–30 characters, not blank, no line breaks.
 function validSlug(slug) {
   return typeof slug === "string" && slug.length >= 2 && slug.length <= 30 && !/[\r\n\t]/.test(slug);
+}
+
+/*
+  Reads and checks the three role passwords.
+  prefix is "reg" (new registration) or "trial" (free trial).
+  Field ids are: <prefix>AdminPassword, <prefix>AdminConfirm,
+                 <prefix>TeacherPassword, <prefix>TeacherConfirm,
+                 <prefix>BursarPassword, <prefix>BursarConfirm
+  Returns { error: "..." } if something is wrong, otherwise
+  { adminPassword, teacherPassword, bursarPassword }.
+*/
+function readRolePasswords(prefix) {
+  const roles = [
+    {key:"admin",   label:"Admin"},
+    {key:"teacher", label:"Teacher"},
+    {key:"bursar",  label:"Bursar"}
+  ];
+
+  const result = {};
+
+  for (let i = 0; i < roles.length; i++) {
+    const role = roles[i];
+    const cap = role.key.charAt(0).toUpperCase() + role.key.slice(1);
+    const password = document.getElementById(prefix + cap + "Password").value;
+    const confirm = document.getElementById(prefix + cap + "Confirm").value;
+
+    if (password.length < MIN_PASSWORD_LENGTH) {
+      return {error: "The " + role.label + " password must contain at least " + MIN_PASSWORD_LENGTH + " characters."};
+    }
+
+    if (password !== confirm) {
+      return {error: "The " + role.label + " passwords do not match."};
+    }
+
+    result[role.key + "Password"] = password;
+  }
+
+  if (result.adminPassword === result.teacherPassword ||
+      result.adminPassword === result.bursarPassword ||
+      result.teacherPassword === result.bursarPassword) {
+    return {error: "The Admin, Teacher and Bursar passwords must all be different from each other."};
+  }
+
+  return result;
 }
 
 /*
@@ -575,21 +681,16 @@ function finishRegistration() {
   clearMessage();
 
   const slug = document.getElementById("schoolSlug").value.trim().toUpperCase();
-  const password = document.getElementById("newPassword").value;
-  const confirm = document.getElementById("confirmPassword").value;
 
   if (!validSlug(slug)) {
     showMessage(SLUG_ERROR, "error");
     return;
   }
 
-  if (password.length < MIN_PASSWORD_LENGTH) {
-    showMessage("Your password must contain at least " + MIN_PASSWORD_LENGTH + " characters.", "error");
-    return;
-  }
+  const passwords = readRolePasswords("reg");
 
-  if (password !== confirm) {
-    showMessage("The passwords do not match.", "error");
+  if (passwords.error) {
+    showMessage(passwords.error, "error");
     return;
   }
 
@@ -603,14 +704,16 @@ function finishRegistration() {
   apiCall("completeRegistration",{
     reference:paymentReference,
     email:currentEmail,
-    password:password,
-    slug:slug
+    slug:slug,
+    adminPassword:passwords.adminPassword,
+    teacherPassword:passwords.teacherPassword,
+    bursarPassword:passwords.bursarPassword
   },function(result) {
     setBusy("completeBtn",false);
 
     if (handleApiError(result)) return;
 
-    showMessage(result.message || "Registration completed successfully. You can now log in to EXAMPLUS.", "success");
+    showMessage(result.message || "Registration completed successfully. Admin, Teacher and Bursar accounts were created. You can now log in to EXAMPLUS.", "success");
     document.getElementById("completeRegistrationStep").classList.add("hidden");
   });
 }
@@ -620,8 +723,6 @@ function startTrial() {
 
   const email = document.getElementById("trialEmail").value.trim().toLowerCase();
   const slug = document.getElementById("trialSlug").value.trim().toUpperCase();
-  const password = document.getElementById("trialPassword").value;
-  const confirm = document.getElementById("trialConfirmPassword").value;
 
   if (!validEmail(email)) {
     showMessage("Please enter a valid email address.", "error");
@@ -633,13 +734,10 @@ function startTrial() {
     return;
   }
 
-  if (password.length < MIN_PASSWORD_LENGTH) {
-    showMessage("Your password must contain at least " + MIN_PASSWORD_LENGTH + " characters.", "error");
-    return;
-  }
+  const passwords = readRolePasswords("trial");
 
-  if (password !== confirm) {
-    showMessage("The passwords do not match.", "error");
+  if (passwords.error) {
+    showMessage(passwords.error, "error");
     return;
   }
 
@@ -647,14 +745,16 @@ function startTrial() {
 
   apiCall("startFreeTrial",{
     email:email,
-    password:password,
-    slug:slug
+    slug:slug,
+    adminPassword:passwords.adminPassword,
+    teacherPassword:passwords.teacherPassword,
+    bursarPassword:passwords.bursarPassword
   },function(result) {
     setBusy("trialBtn",false);
 
     if (handleApiError(result)) return;
 
-    showMessage(result.message || "Your 14-day free trial has started successfully.", "success");
+    showMessage(result.message || "Your 14-day free trial has started successfully. Admin, Teacher and Bursar accounts were created.", "success");
     document.getElementById("trialSection").classList.add("hidden");
   });
 }
