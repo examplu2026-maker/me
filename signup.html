@@ -241,8 +241,8 @@ a{color:var(--navy2)}
     <p class="subtitle">Your payment has been verified. Enter your school account details.</p>
 
     <label for="schoolSlug">School Slug / Short Name</label>
-    <input id="schoolSlug" type="text" maxlength="30" placeholder="Example: ABCACADEMY" autocomplete="off">
-    <small style="color:#64748b">Use 2–30 characters: letters, numbers, hyphen or underscore. Avoid spaces.</small>
+    <input id="schoolSlug" type="text" maxlength="30" placeholder="Example: ABC2026/2027" autocomplete="off">
+    <small style="color:#64748b">Use 2–30 characters: letters, numbers, or both (hyphen, underscore and / are also allowed). Avoid spaces.</small>
 
     <label for="newPassword">Create Password</label>
     <input id="newPassword" type="password" placeholder="At least 8 characters" autocomplete="new-password">
@@ -299,7 +299,8 @@ a{color:var(--navy2)}
   <input id="trialEmail" type="email" placeholder="Enter your email address">
 
   <label for="trialSlug">School Slug / Short Name</label>
-  <input id="trialSlug" type="text" maxlength="30" placeholder="Example: ABCACADEMY">
+  <input id="trialSlug" type="text" maxlength="30" placeholder="Example: ABC2026/2027">
+  <small style="color:#64748b">Use 2–30 characters: letters, numbers, or both (hyphen, underscore and / are also allowed). Avoid spaces.</small>
 
   <label for="trialPassword">Create Password</label>
   <input id="trialPassword" type="password" placeholder="At least 8 characters">
@@ -321,9 +322,11 @@ a{color:var(--navy2)}
 </footer>
 
 <script>
-const API_URL = "https://script.google.com/macros/s/AKfycbzZhaAe4ysH5Ph_3cGEVRD6zXKl7NWUdH-pq57OjVo1rZl7qCk_cZ-hbHogupwk0Xk/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbz61yWmXSiBetC4Hbu7PeSG3GpAfXMCtbsnwUH-Ytrfhq-WdMIWUfbwkzPxbptP9Ss/exec";
 
 const MIN_PASSWORD_LENGTH = 8; // must match Code.gs
+
+const SLUG_ERROR = "School Slug must be 2–30 characters. Use letters, numbers, or both (hyphen, underscore and / are also allowed). Do not use spaces.";
 
 let currentEmail = "";
 let paymentReference = "";
@@ -374,8 +377,10 @@ function validEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
+// Letters, numbers or both. Hyphen, underscore and slash are also allowed
+// so values like ABC2026/2027 are accepted. No spaces. 2–30 characters.
 function validSlug(slug) {
-  return /^[A-Za-z0-9_-]{2,30}$/.test(slug);
+  return /^[A-Za-z0-9_\/-]{2,30}$/.test(slug);
 }
 
 /*
@@ -574,7 +579,7 @@ function finishRegistration() {
   const confirm = document.getElementById("confirmPassword").value;
 
   if (!validSlug(slug)) {
-    showMessage("School Slug must contain 2–30 letters, numbers, hyphens or underscores. Do not use spaces.", "error");
+    showMessage(SLUG_ERROR, "error");
     return;
   }
 
@@ -624,7 +629,7 @@ function startTrial() {
   }
 
   if (!validSlug(slug)) {
-    showMessage("School Slug must contain 2–30 letters, numbers, hyphens or underscores. Do not use spaces.", "error");
+    showMessage(SLUG_ERROR, "error");
     return;
   }
 
