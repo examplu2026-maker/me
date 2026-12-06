@@ -242,7 +242,7 @@ a{color:var(--navy2)}
 
     <label for="schoolSlug">School Slug / Short Name</label>
     <input id="schoolSlug" type="text" maxlength="30" placeholder="Example: ABC2026/2027" autocomplete="off">
-    <small style="color:#64748b">Use 2–30 characters: letters, numbers, or both (hyphen, underscore and / are also allowed). Avoid spaces.</small>
+    <small style="color:#64748b">Use 2–30 characters. Letters, numbers and special characters can be mixed (e.g. ABC2026/2027).</small>
 
     <label for="newPassword">Create Password</label>
     <input id="newPassword" type="password" placeholder="At least 8 characters" autocomplete="new-password">
@@ -300,7 +300,7 @@ a{color:var(--navy2)}
 
   <label for="trialSlug">School Slug / Short Name</label>
   <input id="trialSlug" type="text" maxlength="30" placeholder="Example: ABC2026/2027">
-  <small style="color:#64748b">Use 2–30 characters: letters, numbers, or both (hyphen, underscore and / are also allowed). Avoid spaces.</small>
+  <small style="color:#64748b">Use 2–30 characters. Letters, numbers and special characters can be mixed (e.g. ABC2026/2027).</small>
 
   <label for="trialPassword">Create Password</label>
   <input id="trialPassword" type="password" placeholder="At least 8 characters">
@@ -322,11 +322,11 @@ a{color:var(--navy2)}
 </footer>
 
 <script>
-const API_URL = "https://script.google.com/macros/s/AKfycbz61yWmXSiBetC4Hbu7PeSG3GpAfXMCtbsnwUH-Ytrfhq-WdMIWUfbwkzPxbptP9Ss/exec";
+const API_URL = "https://script.google.com/macros/s/AKfycbwKfa2mRJlnC0DQCB5o4XccclpIeD93hY_56pTCaOOn9WIAeOnkXuBJUIx64HEz69I/exec";
 
 const MIN_PASSWORD_LENGTH = 8; // must match Code.gs
 
-const SLUG_ERROR = "School Slug must be 2–30 characters. Use letters, numbers, or both (hyphen, underscore and / are also allowed). Do not use spaces.";
+const SLUG_ERROR = "School Slug must be 2–30 characters. Letters, numbers and special characters are all allowed.";
 
 let currentEmail = "";
 let paymentReference = "";
@@ -377,10 +377,10 @@ function validEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
 }
 
-// Letters, numbers or both. Hyphen, underscore and slash are also allowed
-// so values like ABC2026/2027 are accepted. No spaces. 2–30 characters.
+// Accepts any letters, numbers and special characters (and any mix of them).
+// Only the length is checked: 2–30 characters, not blank, no line breaks.
 function validSlug(slug) {
-  return /^[A-Za-z0-9_\/-]{2,30}$/.test(slug);
+  return typeof slug === "string" && slug.length >= 2 && slug.length <= 30 && !/[\r\n\t]/.test(slug);
 }
 
 /*
