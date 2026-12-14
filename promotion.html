@@ -228,7 +228,7 @@
             <div class="form-group">
                 <label for="sourceSheet">Source sheet (with student results)</label>
                 <input type="text" id="sourceSheet" placeholder="e.g. BESA2026/2027 student results 2026/2027">
-                <div class="hint">Format: <code><schoolTab><year>/<nextYear> student results <year>/<nextYear></code></div>
+                <div class="hint">Format: <code>schoolTab + year/nextYear + " student results " + year/nextYear</code></div>
             </div>
 
             <div class="form-group">
@@ -246,7 +246,7 @@
             </div>
 
             <button class="btn btn-block" id="loadStudentsBtn" type="button">
-                <i class="fas fa-users"></i> Load Classes & Students
+                <i class="fas fa-users"></i> Load Classes &amp; Students
             </button>
 
             <div class="feedback" id="feedback1"></div>
@@ -344,13 +344,16 @@ function escapeHtml(text) {
     d.textContent = text;
     return d.innerHTML;
 }
+// Fixed: entity strings are built from pieces so a paste/editor can't decode them
 function escapeAttr(text) {
     if (text === null || text === undefined) return '';
+    var amp = '&';
     return String(text)
-        .replace(/&/g, '&')
-        .replace(/"/g, '"')
-        .replace(/</g, '<')
-        .replace(/>/g, '>');
+        .replace(/&/g, amp + 'amp;')
+        .replace(/"/g, amp + 'quot;')
+        .replace(/'/g, amp + '#39;')
+        .replace(/</g, amp + 'lt;')
+        .replace(/>/g, amp + 'gt;');
 }
 function showFeedback(el, msg, type) {
     el.textContent = msg;
@@ -568,7 +571,7 @@ function loadAll() {
             classSelect.innerHTML = '<option value="">— no classes —</option>';
             classSelect.disabled = true;
             loadStudentsBtn.disabled = false;
-            loadStudentsBtn.innerHTML = '<i class="fas fa-users"></i> Load Classes & Students';
+            loadStudentsBtn.innerHTML = '<i class="fas fa-users"></i> Load Classes &amp; Students';
             studentList.innerHTML = '<div class="empty"><i class="fas fa-triangle-exclamation"></i> ' + escapeHtml(msg) + '</div>';
             return;
         }
@@ -578,7 +581,7 @@ function loadAll() {
             classSelect.innerHTML = '<option value="">— no classes in source —</option>';
             classSelect.disabled = true;
             loadStudentsBtn.disabled = false;
-            loadStudentsBtn.innerHTML = '<i class="fas fa-users"></i> Load Classes & Students';
+            loadStudentsBtn.innerHTML = '<i class="fas fa-users"></i> Load Classes &amp; Students';
             showFeedback(feedback1, 'No classes found in column C of "' + result.sourceSheet + '"', 'error');
             showToast('No classes found', 'error');
             return;
@@ -593,7 +596,7 @@ function loadAll() {
 
         classSelect.value = classes[0];
         loadStudentsBtn.disabled = false;
-        loadStudentsBtn.innerHTML = '<i class="fas fa-users"></i> Load Classes & Students';
+        loadStudentsBtn.innerHTML = '<i class="fas fa-users"></i> Load Classes &amp; Students';
         showFeedback(feedback1, 'Loaded ' + classes.length + ' class(es) from "' + result.sourceSheet + '" — now selecting ' + classes[0], 'success');
 
         loadStudentsForClass(classes[0]);
