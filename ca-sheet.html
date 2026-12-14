@@ -110,7 +110,7 @@
         box-shadow: 0 0 0 2px rgba(242,183,5,0.25); background:var(--card); }
       td input::placeholder { color:#6f879e; font-size:0.7rem; }
 
-      /* ✅ Student name = single line, never wraps, never clips weirdly */
+      /* Student name = single line, never wraps, never clips weirdly */
       .student-name-cell {
         text-align:left;
         font-weight:600;
@@ -209,7 +209,7 @@
     </div>
 
     <script>
-      // ⚠️ REPLACE with your deployment URL
+      // REPLACE with your deployment URL
       const API_BASE_URL = 'https://script.google.com/macros/s/AKfycbx6AvjuCW7Fr5GRRc8y10yDoxpQf7ScLlReTn_yHZcL2pNO69DnSOaE3R5N5u9CLbE/exec';
 
       let sessionToken = null;
@@ -286,7 +286,7 @@
 
             document.getElementById("loginSection").style.display = "none";
             document.getElementById("formSection").style.display = "block";
-            document.getElementById("schoolBadge").innerHTML = "🏫 " + currentTabName;
+            document.getElementById("schoolBadge").innerHTML = "🏫 " + escapeHtml(currentTabName);
 
             loadClasses();
           } else {
@@ -401,7 +401,7 @@
           const rollNo      = data[i][0] || '';
           const studentName = data[i][1] || '';
 
-          // ⚠️ Marks inputs are intentionally EMPTY — no pre-fill from data[i][2..4]
+          // Marks inputs are intentionally EMPTY — no pre-fill from data[i][2..4]
           html += `
             <tr>
               <td class="roll-cell">${escapeHtml(rollNo)}</td>
@@ -422,15 +422,19 @@
         document.getElementById("tableContainer").innerHTML = html;
       }
 
+      // Fixed: entity strings are built from pieces so a paste/editor can't decode them
       function escapeHtml(str) {
         if (str === null || str === undefined) return '';
+        var amp = '&';
+        var map = {
+          '&': amp + 'amp;',
+          '<': amp + 'lt;',
+          '>': amp + 'gt;',
+          '"': amp + 'quot;',
+          "'": amp + '#39;'
+        };
         return String(str).replace(/[&<>"']/g, function(m) {
-          if (m === '&') return '&';
-          if (m === '<') return '<';
-          if (m === '>') return '>';
-          if (m === '"') return '"';
-          if (m === "'") return ''';
-          return m;
+          return map[m];
         });
       }
 
@@ -494,22 +498,16 @@
 
       /* ---------------------------------------------------
        * PRINT — robust across browsers
-       * 1. Ensure we're not inside the login overlay
-       * 2. Give the browser a tick to hide overlay CSS
-       * 3. Call window.print()
        * --------------------------------------------------- */
       function printPage() {
-        // If the user is somehow still on the login screen, bail out
         const formSection = document.getElementById("formSection");
         if (!formSection || formSection.style.display === "none" || formSection.offsetParent === null) {
           alert("Please sign in and load students before printing.");
           return;
         }
-        // Ensure overlay is fully hidden (some browsers keep the fixed layer alive)
         const loginSection = document.getElementById("loginSection");
         if (loginSection) loginSection.style.display = "none";
 
-        // Delay a frame so layout settles, then print
         setTimeout(function() {
           try {
             window.print();
@@ -522,7 +520,6 @@
       // Also support Ctrl+P / Cmd+P directly
       document.addEventListener("keydown", function (e) {
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "p") {
-          // Let the browser handle it — but ensure overlay is hidden first
           const loginSection = document.getElementById("loginSection");
           if (loginSection) loginSection.style.display = "none";
         }
