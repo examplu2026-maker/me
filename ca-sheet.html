@@ -6,13 +6,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
     <title>Assessment Sheet | Student Marks Manager</title>
     <style>
-      /* EXAMPLUS THEME
-         navy base  #0a1f33 → #12324d → #2a4d6b
-         card dark  #06101c   inner #0b1a2b   border #1c2f44 / #26405a
-         gold       #f2b705   (pressed #d9a304)   text on gold #0a1420
-         text       #ffffff   muted #9fb3c8
-         alert red  #e5222e
-      */
       :root {
         --navy-1:#0a1f33; --navy-2:#12324d; --navy-3:#2a4d6b;
         --card:#06101c; --card-2:#0b1a2b; --line:#1c2f44; --line-2:#26405a;
@@ -96,7 +89,6 @@
       .controls-bar button { background:var(--gold); color:var(--on-gold); border:none;
         padding:12px 24px; min-width:120px; font-weight:800; touch-action: manipulation; }
       .controls-bar button:active { transform:scale(0.97); background:var(--gold-dark); }
-      .controls-bar button:last-child { background:var(--gold); }
       .info-note { background:rgba(242,183,5,0.12); border:1px solid rgba(242,183,5,0.3);
         padding:8px 16px; border-radius:40px;
         font-size:0.7rem; color:var(--gold); font-weight:600;
@@ -104,19 +96,32 @@
       .table-wrapper { overflow-x:auto; margin:20px 0 30px; border-radius:24px;
         background:var(--card); box-shadow: 0 4px 12px rgba(0,0,0,0.35);
         border:1px solid var(--line-2); padding:16px; }
-      table { width:100%; border-collapse:collapse; font-size:0.8rem; min-width:800px; color:var(--text); }
-      @media (min-width: 768px) { table { font-size:0.85rem; } }
-      th, td { border:1px solid var(--line-2); padding:10px 6px;
+      table { width:100%; border-collapse:collapse; font-size:0.8rem; min-width:560px; color:var(--text); }
+      @media (min-width: 768px) { table { font-size:0.9rem; } }
+      th, td { border:1px solid var(--line-2); padding:10px 8px;
         text-align:center; vertical-align:middle; }
-      th { background:var(--gold); color:var(--on-gold); font-weight:700; padding:12px 6px; }
+      th { background:var(--gold); color:var(--on-gold); font-weight:700; padding:12px 8px; }
       .term-header { background:var(--gold-dark); }
-      td input { width:65px; padding:8px 4px; text-align:center;
-        border:1px solid var(--line-2); border-radius:30px; font-size:0.75rem;
+      td input { width:80px; padding:8px 4px; text-align:center;
+        border:1px solid var(--line-2); border-radius:30px; font-size:0.8rem;
         font-family:inherit; background:var(--card-2); color:var(--text); }
-      @media (min-width: 640px) { td input { width:75px; padding:8px 6px; } }
+      @media (min-width: 640px) { td input { width:95px; padding:8px 6px; } }
       td input:focus { border-color:var(--gold); outline:none;
         box-shadow: 0 0 0 2px rgba(242,183,5,0.25); background:var(--card); }
-      td input::placeholder { color:#6f879e; font-size:0.65rem; }
+      td input::placeholder { color:#6f879e; font-size:0.7rem; }
+
+      /* ✅ Student name = single line, never wraps, never clips weirdly */
+      .student-name-cell {
+        text-align:left;
+        font-weight:600;
+        font-size:0.85rem;
+        white-space:nowrap;
+        overflow:hidden;
+        text-overflow:ellipsis;
+        max-width:280px;
+      }
+      .roll-cell { font-weight:700; white-space:nowrap; }
+
       .loading { display:none; text-align:center; padding:40px; }
       .loading.active { display:block; }
       .spinner { border:3px solid rgba(255,255,255,0.15); border-top:3px solid var(--gold);
@@ -132,19 +137,22 @@
       .save-btn:active { transform:scale(0.97); background:var(--gold-dark); }
       .save-btn:disabled { opacity:0.7; cursor:not-allowed; }
 
-      /* PRINT: plain white paper, black text */
+      /* PRINT: plain white paper, black text, only the single-term table */
       @media print {
         body, .form-container { background:#fff !important; color:#000 !important; }
         .controls-bar, .logout-btn, .dashboard-header button, .info-note,
-        .loading, .controls-bar button, select, label, .save-section { display:none !important; }
+        .loading, .controls-bar button, select, label, .save-section,
+        .controls-bar .control-group { display:none !important; }
         .table-wrapper { box-shadow:none; border:none; padding:0; background:#fff !important; }
         table, td { color:#000 !important; }
         th, td { border:1px solid #999 !important; }
         th, .term-header { background:#e5e5e5 !important; color:#000 !important; }
-        td input { border:none; background:transparent; color:#000 !important; }
+        td input { border:none; background:transparent; color:#000 !important;
+                   -webkit-appearance:none; appearance:none; }
         .dashboard-header { border:none; box-shadow:none; background:#fff !important; }
         .title-area h2, h3 { color:#000 !important; }
         .school-badge { background:transparent !important; color:#000 !important; }
+        .student-name-cell { color:#000 !important; white-space:nowrap !important; }
       }
     </style>
   </head>
@@ -175,9 +183,17 @@
           <label>📚 Select class</label>
           <select id="classSelect"><option value="">-- Select class --</option></select>
         </div>
-        <button onclick="loadStudents()">👥 Load Students</button>
-        <button onclick="printPage()">🖨️ Print / PDF</button>
-        <div class="info-note">✨ Classes auto-synced</div>
+        <div class="control-group">
+          <label>📅 Select term</label>
+          <select id="termSelect">
+            <option value="Term 1">Term 1</option>
+            <option value="Term 2">Term 2</option>
+            <option value="Term 3">Term 3</option>
+          </select>
+        </div>
+        <button type="button" onclick="loadStudents()">👥 Load Students</button>
+        <button type="button" id="printBtn" onclick="printPage()">🖨️ Print / PDF</button>
+        <div class="info-note">✨ One term at a time</div>
       </div>
 
       <div id="loading" class="loading">
@@ -188,17 +204,18 @@
       <div id="tableContainer" class="table-wrapper"></div>
 
       <div class="save-section">
-        <button class="save-btn" onclick="saveMarks()">💾 Save All Marks</button>
+        <button class="save-btn" id="saveBtn" onclick="saveMarks()">💾 Save All Marks</button>
       </div>
     </div>
 
     <script>
       // ⚠️ REPLACE with your deployment URL
-      const API_BASE_URL = 'https://script.google.com/macros/s/AKfycbx2dDtzyC_PGCr-oMKWbIyrrKetnnx2cvJnw1NPQf2ixudyPcz1Qa0-BujDtYmVbqc/exec';
+      const API_BASE_URL = 'https://script.google.com/macros/s/AKfycbx6AvjuCW7Fr5GRRc8y10yDoxpQf7ScLlReTn_yHZcL2pNO69DnSOaE3R5N5u9CLbE/exec';
 
       let sessionToken = null;
-      let currentTabName = null;   // actual master tab name (e.g. "Besa")
+      let currentTabName = null;
       let currentClassName = null;
+      let currentTerm = 'Term 1';
       let loginTimeout = null;
       let studentsData = [];
 
@@ -281,6 +298,8 @@
       function doLogout() {
         sessionToken = null;
         currentTabName = null;
+        currentClassName = null;
+        currentTerm = 'Term 1';
         document.getElementById("loginSection").style.display = "flex";
         document.getElementById("formSection").style.display = "none";
         document.getElementById("email").value = "";
@@ -289,6 +308,8 @@
         document.getElementById("tableContainer").innerHTML = "";
         const classSelect = document.getElementById("classSelect");
         if (classSelect) classSelect.innerHTML = '<option value="">-- Select class --</option>';
+        const termSelect = document.getElementById("termSelect");
+        if (termSelect) termSelect.value = "Term 1";
         const loginBtn = document.getElementById("loginBtn");
         if (loginBtn) {
           loginBtn.disabled = false;
@@ -317,144 +338,195 @@
 
       function loadStudents() {
         const className = document.getElementById("classSelect").value;
+        const term = document.getElementById("termSelect").value;
         if (!className) {
           alert("📢 Please select a class first.");
           return;
         }
 
         currentClassName = className;
+        currentTerm = term;
         const loadingEl = document.getElementById("loading");
         loadingEl.classList.add("active");
         document.getElementById("tableContainer").innerHTML = "";
 
         apiCall('getStudentsDataByClass', {
           token: sessionToken,
-          className: className
-        }, function(studentsData) {
+          className: className,
+          term: term
+        }, function(response) {
           loadingEl.classList.remove("active");
-          if (studentsData && studentsData.length > 0) {
-            buildTable(studentsData, className);
+          const students = (response && response.students) ? response.students : [];
+          if (students && students.length > 0) {
+            buildTable(students, className, term);
           } else {
             document.getElementById("tableContainer").innerHTML =
               '<div style="padding:20px;text-align:center;">📭 No student records found for class "' +
-              escapeHtml(className) + '".</div>';
+              escapeHtml(className) + '" (' + escapeHtml(term) + ').</div>';
           }
         });
       }
 
-      function buildTable(data, className) {
+      function buildTable(data, className, term) {
         studentsData = data;
         if (!data || data.length === 0) {
           document.getElementById("tableContainer").innerHTML =
             '<div style="padding:20px;text-align:center;">📭 No student records found for class "' +
-            escapeHtml(className) + '".</div>';
+            escapeHtml(className) + '" (' + escapeHtml(term) + ').</div>';
           return;
         }
 
         let html = `
           <div>
-            <h3 style="text-align:center; margin: 10px 0 20px; font-size:1.2rem; font-weight:700; color:#f2b705;">📖 Class: ${escapeHtml(className)}</h3>
-            <div class="table-wrapper">
-              <table>
-                <thead>
-                  <tr>
-                    <th rowspan="2">Roll No</th>
-                    <th rowspan="2">Student Name</th>
-                    <th colspan="3" class="term-header">📘 First Term</th>
-                    <th colspan="3" class="term-header">📙 Second Term</th>
-                    <th colspan="3" class="term-header">📗 Third Term</th>
-                  </tr>
-                  <tr>
-                    <th>Test 1</th><th>Test 2</th><th>Exam</th>
-                    <th>Test 1</th><th>Test 2</th><th>Exam</th>
-                    <th>Test 1</th><th>Test 2</th><th>Exam</th>
-                  </tr>
-                </thead>
-                <tbody>
+            <h3 style="text-align:center; margin: 10px 0 20px; font-size:1.2rem; font-weight:700; color:#f2b705;">
+              📖 Class: ${escapeHtml(className)} — ${escapeHtml(term)}
+            </h3>
+            <table>
+              <thead>
+                <tr>
+                  <th style="width:10%">Roll No</th>
+                  <th style="width:45%">Student Name</th>
+                  <th colspan="3" class="term-header">${escapeHtml(term)}</th>
+                </tr>
+                <tr>
+                  <th></th>
+                  <th></th>
+                  <th>Test 1</th><th>Test 2</th><th>Exam</th>
+                </tr>
+              </thead>
+              <tbody>
         `;
 
         for (let i = 0; i < data.length; i++) {
-          const rollNo = data[i][0] || '';
+          const rollNo      = data[i][0] || '';
           const studentName = data[i][1] || '';
+
+          // ⚠️ Marks inputs are intentionally EMPTY — no pre-fill from data[i][2..4]
           html += `
             <tr>
-              <td style="font-weight:600;">${escapeHtml(rollNo)}</td>
-              <td style="text-align:left; font-weight:500;">${escapeHtml(studentName)}</td>
-              <td><input type="text" class="mark-input" data-term="1t1_${i}" placeholder=""></td>
-              <td><input type="text" class="mark-input" data-term="1t2_${i}" placeholder=""></td>
-              <td><input type="text" class="mark-input" data-term="1e_${i}" placeholder=""></td>
-              <td><input type="text" class="mark-input" data-term="2t1_${i}" placeholder=""></td>
-              <td><input type="text" class="mark-input" data-term="2t2_${i}" placeholder=""></td>
-              <td><input type="text" class="mark-input" data-term="2e_${i}" placeholder=""></td>
-              <td><input type="text" class="mark-input" data-term="3t1_${i}" placeholder=""></td>
-              <td><input type="text" class="mark-input" data-term="3t2_${i}" placeholder=""></td>
-              <td><input type="text" class="mark-input" data-term="3e_${i}" placeholder=""></td>
+              <td class="roll-cell">${escapeHtml(rollNo)}</td>
+              <td class="student-name-cell">${escapeHtml(studentName)}</td>
+              <td><input type="text" class="mark-input" data-field="t1" data-index="${i}" value="" placeholder=""></td>
+              <td><input type="text" class="mark-input" data-field="t2" data-index="${i}" value="" placeholder=""></td>
+              <td><input type="text" class="mark-input" data-field="exam" data-index="${i}" value="" placeholder=""></td>
             </tr>
           `;
         }
 
         html += `
-                </tbody>
-              </table>
-            </div>
-            <div class="info-note" style="margin-top: 16px; display: inline-block;">✏️ Enter marks in the fields – Click "Save All Marks" to save</div>
+              </tbody>
+            </table>
+            <div class="info-note" style="margin-top: 16px; display: inline-block;">✏️ Enter ${escapeHtml(term)} marks – Click "Save All Marks" to save</div>
           </div>
         `;
         document.getElementById("tableContainer").innerHTML = html;
       }
 
       function escapeHtml(str) {
-        if (!str) return '';
-        return String(str).replace(/[&<>]/g, function(m) {
+        if (str === null || str === undefined) return '';
+        return String(str).replace(/[&<>"']/g, function(m) {
           if (m === '&') return '&';
           if (m === '<') return '<';
           if (m === '>') return '>';
+          if (m === '"') return '"';
+          if (m === "'") return ''';
           return m;
         });
       }
 
       function saveMarks() {
         const className = document.getElementById("classSelect").value;
+        const term = document.getElementById("termSelect").value;
         if (!className) {
           alert("Please select a class first.");
           return;
         }
 
-        const inputs = document.querySelectorAll('.mark-input');
-        const marksData = {};
-        let hasMarks = false;
-
-        inputs.forEach(function(input) {
-          const term = input.getAttribute('data-term');
-          const value = input.value.trim();
-          if (value) {
-            marksData[term] = value;
-            hasMarks = true;
-          }
+        const rows = [];
+        document.querySelectorAll('.mark-input').forEach(function(input) {
+          const idx   = parseInt(input.getAttribute('data-index'), 10);
+          const field = input.getAttribute('data-field');
+          if (isNaN(idx)) return;
+          if (!rows[idx]) rows[idx] = {};
+          rows[idx][field] = input.value.trim();
         });
 
-        if (!hasMarks) {
+        const updates = [];
+        rows.forEach(function(row, idx) {
+          if (!row) return;
+          const student = studentsData[idx];
+          if (!student) return;
+          updates.push({
+            roll: student[0] || '',
+            name: student[1] || '',
+            test1: row.t1 !== undefined ? row.t1 : '',
+            test2: row.t2 !== undefined ? row.t2 : '',
+            exam:  row.exam !== undefined ? row.exam : ''
+          });
+        });
+
+        if (!updates.length) {
           alert("No marks entered to save.");
           return;
         }
 
-        const saveBtn = document.querySelector('.save-btn');
+        const saveBtn = document.getElementById('saveBtn');
         const originalText = saveBtn.textContent;
         saveBtn.textContent = "⏳ Saving...";
         saveBtn.disabled = true;
 
-        setTimeout(function() {
-          saveBtn.textContent = "✅ Saved!";
-          setTimeout(function() {
-            saveBtn.textContent = originalText;
-            saveBtn.disabled = false;
-          }, 1500);
-        }, 1000);
+        apiCall('saveMarks', {
+          token: sessionToken,
+          className: className,
+          term: term,
+          marksData: updates
+        }, function(result) {
+          saveBtn.textContent = originalText;
+          saveBtn.disabled = false;
+
+          if (result && result.success) {
+            alert("✅ " + (result.message || ('Saved ' + updates.length + ' student(s) for ' + term + '.')));
+          } else {
+            alert("❌ " + ((result && result.error) || (result && result.message) || "Save failed."));
+          }
+        });
       }
 
+      /* ---------------------------------------------------
+       * PRINT — robust across browsers
+       * 1. Ensure we're not inside the login overlay
+       * 2. Give the browser a tick to hide overlay CSS
+       * 3. Call window.print()
+       * --------------------------------------------------- */
       function printPage() {
-        window.print();
+        // If the user is somehow still on the login screen, bail out
+        const formSection = document.getElementById("formSection");
+        if (!formSection || formSection.style.display === "none" || formSection.offsetParent === null) {
+          alert("Please sign in and load students before printing.");
+          return;
+        }
+        // Ensure overlay is fully hidden (some browsers keep the fixed layer alive)
+        const loginSection = document.getElementById("loginSection");
+        if (loginSection) loginSection.style.display = "none";
+
+        // Delay a frame so layout settles, then print
+        setTimeout(function() {
+          try {
+            window.print();
+          } catch (e) {
+            alert("Print failed: " + e.message);
+          }
+        }, 200);
       }
+
+      // Also support Ctrl+P / Cmd+P directly
+      document.addEventListener("keydown", function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "p") {
+          // Let the browser handle it — but ensure overlay is hidden first
+          const loginSection = document.getElementById("loginSection");
+          if (loginSection) loginSection.style.display = "none";
+        }
+      });
 
       window.onload = function() {
         document.getElementById("loginSection").style.display = "flex";
